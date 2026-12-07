@@ -30,7 +30,11 @@ FEEDS = [
     {"id": "brampton", "agency": "Brampton Transit",
      "url": "https://www.arcgis.com/sharing/rest/content/items/a355aabd5a8c490186bdce559c9c75fb/data",
      "kind": "local", "color": "e07b39"},
-    {"id": "yrt", "agency": "YRT", "url": "https://www.yrt.ca/google/google_transit.zip",
+    # YRT's own URL (www.yrt.ca/google/google_transit.zip) moved and now
+    # returns 404; Mobility Database mirrors the official feed and exposes a
+    # stable latest.zip endpoint.
+    {"id": "yrt", "agency": "YRT",
+     "url": "https://files.mobilitydatabase.org/mdb-728/latest.zip",
      "kind": "local", "color": "8a4fb5"},
     {"id": "drt", "agency": "Durham RT", "url": "https://maps.durham.ca/OpenDataGTFS/GTFS_Durham_TXT.zip",
      "kind": "local", "color": "12a5b0"},
