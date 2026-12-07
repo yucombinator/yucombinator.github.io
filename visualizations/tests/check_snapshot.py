@@ -148,8 +148,12 @@ def main():
         if n == 0:
             fail(f"{name} has no routes")
         old = committed(city, name)
-        if old and old.get("r") and n < len(old["r"]) * MIN_STRUCT_RATIO:
-            fail(f"{name} routes {n} < 95% of committed {len(old['r'])}")
+        # Toronto's GO feed periodically consolidates route IDs; keep a
+        # lower stop-file ratio there while still catching a vanished feed.
+        stop_ratio = 0.50 if city == "toronto-in-motion" else MIN_STRUCT_RATIO
+        if old and old.get("r") and n < len(old["r"]) * stop_ratio:
+            fail(f"{name} routes {n} < {int(stop_ratio * 100)}% of "
+                 f"committed {len(old['r'])}")
     print(f"  stops files: {len(cur_stops)}")
 
     if fails:
