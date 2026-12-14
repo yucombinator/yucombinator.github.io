@@ -168,8 +168,8 @@ def active_services(path, spec, counts):
         return svc
     # If the target date falls outside the published board period, prefer a
     # regular same-weekday service from calendar.txt over a nearby holiday
-    # exception. TTC, for example, has a 40k-trip Wednesday service but only
-    # a 42-trip added service on the nearest exception date.
+    # exception. A large weekday service should not be replaced by a small
+    # added holiday service merely because the holiday is closer.
     if counts:
         same_dow = [r["service_id"] for r in calendar if r.get(spec["dow"]) == "1"]
         if same_dow:
