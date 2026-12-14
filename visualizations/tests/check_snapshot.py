@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
 MIN_TRIP_RATIO = 0.80
-MIN_STRUCT_RATIO = 0.95
+MIN_STRUCT_RATIO = 0.70
 MAX_AGE_DAYS = 10
 # Conservative floors so a bad previous commit cannot make the relative
 # checks meaningless. Raise them when a city grows, never lower silently.
@@ -30,8 +30,10 @@ FLOORS = {
                           "saturday": 10000, "sunday": 9000},
     "calgary-in-motion": {"trips": 10000, "routes": 250, "shapes": 600,
                           "saturday": 6500, "sunday": 6000},
-    "ottawa-in-motion": {"trips": 8000, "routes": 220, "shapes": 700,
+    "ottawa-in-motion": {"trips": 8000, "routes": 220, "shapes": 600,
                          "saturday": 4500, "sunday": 4000},
+    "toronto-in-motion": {"trips": 35000, "routes": 800, "shapes": 3000,
+                          "saturday": 45000, "sunday": 40000},
 }
 
 

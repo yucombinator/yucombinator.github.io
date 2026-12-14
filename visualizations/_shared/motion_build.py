@@ -166,6 +166,17 @@ def active_services(path, spec, counts):
                     svc.discard(row["service_id"])
     if svc:
         return svc
+    # If the target date falls outside the published board period, prefer a
+    # regular same-weekday service from calendar.txt over a nearby holiday
+    # exception. TTC, for example, has a 40k-trip Wednesday service but only
+    # a 42-trip added service on the nearest exception date.
+    if counts:
+        same_dow = [r["service_id"] for r in calendar if r.get(spec["dow"]) == "1"]
+        if same_dow:
+            best = max(same_dow, key=lambda sid: counts.get(sid, 0))
+            print(f"  ! {os.path.basename(path)}: no service on {spec['iso']}, "
+                  f"using {best}", file=sys.stderr)
+            return {best}
     # Some boards (notably BC Transit's seasonal systems) publish no
     # calendar.txt at all: their whole schedule lives in calendar_dates.txt.
     # Borrow the services from the nearest date with the same weekday.
@@ -188,19 +199,7 @@ def active_services(path, spec, counts):
                 break
     if svc:
         return svc
-    # The feed has no service on that date. If its calendar covers this
-    # weekday in some other window (usually a stale or future board period),
-    # borrow the busiest matching service; otherwise the agency really does
-    # not run that day (e.g. Orangeville on Sunday) and the day is empty.
-    if not counts:
-        return set()
-    same_dow = [r["service_id"] for r in calendar if r.get(spec["dow"]) == "1"]
-    if not same_dow:
-        return set()
-    best = max(same_dow, key=lambda sid: counts.get(sid, 0))
-    print(f"  ! {os.path.basename(path)}: no service on {spec['iso']}, "
-          f"using {best}", file=sys.stderr)
-    return {best}
+    return set()
 
 
 def haversine_km(lat1, lon1, lat2, lon2):
