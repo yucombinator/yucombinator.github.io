@@ -46,11 +46,13 @@ FEEDS = [
      "kind": "local", "color": "c9a227"},
     {"id": "hsr", "agency": "HSR", "url": "https://opendata.hamilton.ca/GTFS-Static/google_transit.zip",
      "kind": "local", "color": "c2456b"},
+    # GRT's regional API is unreliable from CI; Mobility Database mirrors the
+    # official bus and ION feeds with stable latest.zip endpoints.
     {"id": "grt_bus", "agency": "GRT",
-     "url": "https://webapps.regionofwaterloo.ca/api/grt-routes/api/staticfeeds/1",
+     "url": "https://files.mobilitydatabase.org/mdb-3150/latest.zip",
      "kind": "local", "color": "00838f"},
     {"id": "grt_lrt", "agency": "ION",
-     "url": "https://webapps.regionofwaterloo.ca/api/grt-routes/api/staticfeeds/2",
+     "url": "https://files.mobilitydatabase.org/mdb-3151/latest.zip",
      "kind": "lrt", "color": "00b3b0"},
     {"id": "guelph", "agency": "Guelph Transit",
      "url": "https://drive.usercontent.google.com/download?id=1SsCgQ0agO_EONavJoOuBPMlbcu2VcUs4&export=download",

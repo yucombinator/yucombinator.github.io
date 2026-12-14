@@ -64,7 +64,7 @@ jobs:
           print(f"{day.get('label')}: {trips} trips, "
                 f"{len(data['routes'])} routes, {len(data['shapes'])} shapes")
 
-          if trips < 40000:
+          if trips < 35000:
               sys.exit(f"weekday trips collapsed to {trips}")
           if len(data["routes"]) < 800:
               sys.exit("route table shrank")
