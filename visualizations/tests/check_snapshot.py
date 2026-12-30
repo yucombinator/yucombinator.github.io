@@ -20,6 +20,19 @@ ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
 MIN_TRIP_RATIO = 0.80
 MIN_STRUCT_RATIO = 0.70
+# Route/shape counts follow the sampled service day, not just feed health.
+# Calgary Transit runs a reduced "cut" weekday over the holidays (141 of 255
+# routes, 457 shapes vs 714 in Dec 2026), so a seasonal drop is legitimate.
+# OC Transpo stopped duplicating route_ids per board period in Dec 2026
+# (353 -> 177 entries), permanently halving route counts.
+STRUCT_RATIO_OVERRIDES = {
+    "calgary-in-motion": 0.55,
+    "ottawa-in-motion": 0.50,
+}
+STOP_RATIO_OVERRIDES = {
+    "ottawa-in-motion": 0.50,
+    "toronto-in-motion": 0.50,
+}
 MAX_AGE_DAYS = 10
 # Conservative floors so a bad previous commit cannot make the relative
 # checks meaningless. Raise them when a city grows, never lower silently.
@@ -28,7 +41,7 @@ FLOORS = {
                             "saturday": 15000, "sunday": 13000},
     "seattle-in-motion": {"trips": 15000, "routes": 300, "shapes": 800,
                           "saturday": 10000, "sunday": 9000},
-    "calgary-in-motion": {"trips": 10000, "routes": 250, "shapes": 600,
+    "calgary-in-motion": {"trips": 10000, "routes": 250, "shapes": 350,
                           "saturday": 6500, "sunday": 6000},
     "ottawa-in-motion": {"trips": 8000, "routes": 220, "shapes": 600,
                          "saturday": 4500, "sunday": 4000},
@@ -109,10 +122,13 @@ def main():
         if p_trips and trips < p_trips * MIN_TRIP_RATIO:
             fail(f"weekday trips {trips} < {int(p_trips * MIN_TRIP_RATIO)} "
                  f"(80% of committed {p_trips})")
-        if p_routes and routes < p_routes * MIN_STRUCT_RATIO:
-            fail(f"routes {routes} < 95% of committed {p_routes}")
-        if p_shapes and shapes < p_shapes * MIN_STRUCT_RATIO:
-            fail(f"shapes {shapes} < 95% of committed {p_shapes}")
+        struct_ratio = STRUCT_RATIO_OVERRIDES.get(city, MIN_STRUCT_RATIO)
+        if p_routes and routes < p_routes * struct_ratio:
+            fail(f"routes {routes} < {int(struct_ratio * 100)}% of "
+                 f"committed {p_routes}")
+        if p_shapes and shapes < p_shapes * struct_ratio:
+            fail(f"shapes {shapes} < {int(struct_ratio * 100)}% of "
+                 f"committed {p_shapes}")
         lost = feeds(prev) - feeds(cur)
         if lost:
             fail(f"feeds missing from this build: {sorted(lost)}")
@@ -150,9 +166,10 @@ def main():
         if n == 0:
             fail(f"{name} has no routes")
         old = committed(city, name)
-        # Toronto's GO feed periodically consolidates route IDs; keep a
-        # lower stop-file ratio there while still catching a vanished feed.
-        stop_ratio = 0.50 if city == "toronto-in-motion" else MIN_STRUCT_RATIO
+        # Toronto's GO feed periodically consolidates route IDs and OC Transpo
+        # deduplicated its route IDs; keep a lower stop-file ratio there while
+        # still catching a vanished feed.
+        stop_ratio = STOP_RATIO_OVERRIDES.get(city, MIN_STRUCT_RATIO)
         if old and old.get("r") and n < len(old["r"]) * stop_ratio:
             fail(f"{name} routes {n} < {int(stop_ratio * 100)}% of "
                  f"committed {len(old['r'])}")
